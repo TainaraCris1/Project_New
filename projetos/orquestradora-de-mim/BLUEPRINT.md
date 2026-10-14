@@ -68,7 +68,7 @@ Estado:                  ideia | piloto | no ar | pausada | encerrada
 
 | # | Camada | O que fazer | Protege contra |
 | --- | --- | --- | --- |
-| 1 | **Estrutura** | Empresa (tipo definido com contador/advogado). **Você, pessoa física, licencia nome/imagem/voz à empresa por contrato** (escopo, prazo, território, revogação, sem cessão total). Marcas e obras ficam na empresa. | Misturar patrimônio; perder controle sobre sua própria imagem; ficar sem quem cobre/licencie. |
+| 1 | **Estrutura** | Empresa (tipo e país: ver [ESTRUTURA-DA-EMPRESA](ESTRUTURA-DA-EMPRESA.md); forma individual/autônomo/MEI não separa pessoa e negócio). **Você, pessoa física, licencia nome/imagem/voz à empresa por contrato** (escopo, prazo, território, revogação, sem cessão total). Marcas e obras ficam na empresa. | Misturar patrimônio; perder controle sobre sua própria imagem; ficar sem quem cobre/licencie. |
 | 2 | **Marcas** | Busca de anterioridade → registrar marca-guarda-chuva e nomes das personas nas classes certas, nos países-alvo *(país: no Brasil, INPI; internacional, sistema de Madri)*. | Outro registrar o nome da sua persona antes de você. |
 | 3 | **Direito autoral** | Registrar obras com autoria humana relevante *(país: no Brasil o registro é facultativo mas útil como prova)*. Música: ISRC/ISWC, divisão de autoria, filiação a sociedade de arrecadação *(país: ECAD via associação)*. | Disputa de autoria; royalties não coletados. |
 | 4 | **Diário de autoria** | Guardar com data: rascunhos, arquivos de projeto, stems, gravações brutas, prompts e versões (git/Drive com histórico). | Provar que há contribuição humana criativa. |
