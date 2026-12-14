@@ -135,6 +135,137 @@
       .join('');
   }
 
+  /* ---------- silhueta feminina: uma sombra feita de fogo ---------- */
+
+  const HAIR = { 1: 22, 2: 34, 3: 46, 4: 54 };
+  const RIM = '#ff9a4d';
+
+  const FW = 0.78; // ombros femininos: mais estreitos que a silhueta neutra
+
+  const hairLock = (g, s, L) => {
+    const x = (k) => (g.cx + s * k).toFixed(1);
+    const sw = g.sw * FW * 1.12;
+    const { hr, hy, top, nw } = g;
+    return (
+      `M${x(hr * 0.9)} ${hy - hr * 0.35} ` +
+      `C${x(hr * 1.3)} ${hy + hr * 0.25} ${x(sw * 0.98)} ${top + 2} ${x(sw * 1.02)} ${top + L * 0.5} ` +
+      `Q${x(sw * 1.05)} ${top + L * 0.82} ${x(sw * 0.88)} ${top + L} ` +
+      `Q${x(sw * 0.84)} ${top + L * 0.76} ${x(sw * 0.76)} ${top + L * 0.8} ` +
+      `Q${x(sw * 0.76)} ${top + L * 0.98} ${x(sw * 0.64)} ${top + L * 1.1} ` +
+      `Q${x(sw * 0.56)} ${top + L * 0.78} ${x(sw * 0.5)} ${top + L * 0.5} ` +
+      `C${x(sw * 0.44)} ${top + L * 0.15} ${x(nw * 0.9)} ${hy + hr} ${x(hr * 0.7)} ${hy + hr * 0.55} Z`
+    );
+  };
+
+  const hairCrown = (g) => {
+    const { cx, hy, hr } = g;
+    return (
+      `M${cx - hr * 0.98} ${hy + hr * 0.1} C${cx - hr * 1.12} ${hy - hr * 1.25} ${cx + hr * 0.2} ${hy - hr * 1.32} ${cx + hr * 0.75} ${hy - hr * 0.95} ` +
+      `C${cx + hr * 1.05} ${hy - hr * 0.7} ${cx + hr * 1.0} ${hy - hr * 0.1} ${cx + hr * 0.98} ${hy + hr * 0.12} ` +
+      `Q${cx + hr * 0.7} ${hy - hr * 0.55} ${cx + hr * 0.1} ${hy - hr * 0.7} ` +
+      `Q${cx - hr * 0.7} ${hy - hr * 0.45} ${cx - hr * 0.98} ${hy + hr * 0.1} Z`
+    );
+  };
+
+  const hairFlame = (g) => {
+    const { cx, hy, hr } = g;
+    const y0 = hy - hr * 0.95;
+    const tip = hy - hr * 1.78;
+    return (
+      `M${cx - hr * 0.5} ${y0} C${cx - hr * 0.62} ${y0 - hr * 0.35} ${cx - hr * 0.15} ${y0 - hr * 0.42} ${cx + hr * 0.14} ${tip} ` +
+      `C${cx + hr * 0.3} ${y0 - hr * 0.4} ${cx + hr * 0.72} ${y0 - hr * 0.2} ${cx + hr * 0.55} ${y0} Z`
+    );
+  };
+
+  const womanTorso = (g) => {
+    const { cx, top, base, th } = g;
+    const sw = g.sw * FW;
+    const nw = g.nw;
+    return (
+      `M${cx - nw * 0.42} ${top - 4} Q${cx - sw * 0.5} ${top - 2} ${cx - sw * 0.92} ${top + 14} ` +
+      `Q${cx - sw * 1.04} ${top + 20} ${cx - sw} ${top + 30} ` +
+      `C${cx - sw * 1.01} ${top + th * 0.55} ${cx - sw * 0.99} ${top + th * 0.8} ${cx - sw * 0.98} ${base - 5} ` +
+      `Q${cx - sw * 0.98} ${base} ${cx - sw * 0.9} ${base} L${cx + sw * 0.9} ${base} ` +
+      `Q${cx + sw * 0.98} ${base} ${cx + sw * 0.98} ${base - 5} ` +
+      `C${cx + sw * 0.99} ${top + th * 0.8} ${cx + sw * 1.01} ${top + th * 0.55} ${cx + sw} ${top + 30} ` +
+      `Q${cx + sw * 1.04} ${top + 20} ${cx + sw * 0.92} ${top + 14} ` +
+      `Q${cx + sw * 0.5} ${top - 2} ${cx + nw * 0.42} ${top - 4} Z`
+    );
+  };
+
+  function feminine(o, g, stage, id) {
+    const acc = o.acc || {};
+    const color = o.color;
+    const tilt = o.mood === 'sleepy' ? 9 : o.mood === 'curious' ? -6 : 0;
+    const core = o.mood === 'sleepy' ? 0.5 : o.mood === 'curious' ? 0.85 : 1;
+    const L = HAIR[stage];
+    const coreY = g.top + g.th * 0.52;
+    const glyphBase = coreY + (65 * g.glyph) / 2;
+    const hy = g.hy;
+    const shade = `fill="url(#${id}-s)" stroke="${RIM}" stroke-opacity=".85" stroke-width="1.3" stroke-linejoin="round"`;
+    const hairA = `fill="url(#${id}-h)" stroke="${RIM}" stroke-opacity=".8" stroke-width="1.2" stroke-linejoin="round"`;
+    const neck = `<rect x="${g.cx - g.nw * 0.4}" y="${hy + g.hr - 8}" width="${g.nw * 0.8}" height="${g.top - hy - g.hr + 12}" ${shade}/>`;
+    const headRx = g.hr * 0.86;
+    const headRy = g.hr * 1.04;
+
+    // camada de brilho: o contorno da silhueta aceso, desfocado
+    const glowAttrs = `fill="none" stroke="#ff7a2a" stroke-width="4" stroke-linejoin="round"`;
+    const glow =
+      `<g class="m-glow" filter="url(#${id}-bl)" opacity=".7">` +
+      `<path d="${womanTorso(g)}" ${glowAttrs} mask="url(#${id}-m)"/>` +
+      `<path d="${hairLock(g, 1, L)}" ${glowAttrs}/><path d="${hairLock(g, -1, L)}" ${glowAttrs}/>` +
+      `<g transform="rotate(${tilt} ${g.cx} ${hy + g.hr})"><ellipse cx="${g.cx}" cy="${hy}" rx="${headRx}" ry="${headRy}" ${glowAttrs}/>` +
+      `<path d="${hairCrown(g)}" ${glowAttrs}/></g></g>`;
+
+    const p = [
+      `<defs>
+        <linearGradient id="${id}-s" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${darken(color, 0.78)}"/><stop offset="1" stop-color="${darken(color, 0.9)}"/>
+        </linearGradient>
+        <linearGradient id="${id}-h" gradientUnits="userSpaceOnUse" x1="0" y1="${hy - g.hr * 1.3}" x2="0" y2="${g.top + L * 1.1}">
+          <stop offset="0" stop-color="${darken(color, 0.86)}"/><stop offset=".38" stop-color="#4a1a0d"/>
+          <stop offset=".72" stop-color="#d9531a"/><stop offset="1" stop-color="#ffc260"/>
+        </linearGradient>
+        <filter id="${id}-bl" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="3.2"/></filter>
+        <linearGradient id="${id}-mg" gradientUnits="userSpaceOnUse" x1="0" y1="${g.top + g.th * 0.5}" x2="0" y2="${g.base + 2}">
+          <stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="${id}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="260"><rect width="240" height="260" fill="url(#${id}-mg)"/></mask>
+      </defs>`
+    ];
+    p.push(defs(id, color).replace(`stop-opacity=".38"`, `stop-opacity=".55"`));
+    p.push(`<circle class="m-pulse" cx="${g.cx}" cy="${hy + 30}" r="${g.sw + (stage >= 4 ? 62 : 46)}" fill="url(#${id}-a)"/>`);
+    p.push(`<ellipse cx="120" cy="241" rx="${g.sw + 6}" ry="5" fill="url(#${id}-e)" opacity=".75"/>`);
+    if (acc.mochila) p.push(backpack(g));
+
+    p.push('<g class="m-bob">');
+    p.push(glow);
+    p.push(neck);
+    p.push(`<path d="${womanTorso(g)}" ${shade} mask="url(#${id}-m)"/>`);
+    if (acc.mochila) p.push(strap(g));
+
+    // a chama no peito
+    p.push(`<circle class="m-core" cx="${g.cx}" cy="${coreY}" r="${g.sw * 0.7}" fill="url(#${id}-e)" opacity="${core}"/>`);
+    p.push(`<g opacity="${Math.max(core, 0.6)}">${flameGlyph(g.cx, glyphBase, g.glyph, id)}</g>`);
+    if (acc.gravata) p.push(bowtie(g));
+    if (acc.medalha) p.push(medal(g));
+
+    // cabelo caindo sobre os ombros e a cabeça
+    p.push(`<path d="${hairLock(g, -1, L)}" ${hairA}/><path d="${hairLock(g, 1, L)}" ${hairA}/>`);
+    p.push(`<g transform="rotate(${tilt} ${g.cx} ${hy + g.hr})">`);
+    p.push(`<ellipse cx="${g.cx}" cy="${hy}" rx="${headRx}" ry="${headRy}" ${shade}/>`);
+    p.push(`<path class="m-lick" d="${hairFlame(g)}" fill="url(#${id}-f)"/>`);
+    p.push(`<path d="${hairCrown(g)}" ${hairA}/>`);
+    if (acc.oculos) p.push(glasses(g).replace(INK, '#f4e6d6'));
+    if (acc.capelo) p.push(gradCap(g));
+    p.push('</g>');
+    if (acc.globo) p.push(globe(g));
+    if (acc.coracao) p.push(heart(g));
+    p.push('</g>');
+    if (acc.estrelas || stage >= 4) p.push(sparkles(g));
+    return p.join('');
+  }
+
   /* ---------- montagem ---------- */
 
   function defs(id, color) {
@@ -171,7 +302,7 @@
   }
 
   function render(opts) {
-    const o = Object.assign({ stage: 1, color: '#6c7bff', mood: 'happy', acc: {} }, opts);
+    const o = Object.assign({ stage: 1, color: '#6c7bff', mood: 'happy', acc: {}, form: 'neutra' }, opts);
     const stage = clamp(Math.round(o.stage), 0, 4);
     const id = 'mm' + ++counter;
     const label = stage === 0 ? 'Seu avatar: a chama inicial' : 'Seu avatar na fase ' + stage + ' de 4';
@@ -183,6 +314,7 @@
     if (stage === 0) return wrap(chama(o, id));
 
     const g = geom(stage);
+    if (o.form === 'feminina') return wrap(feminine(o, g, stage, id));
     const acc = o.acc || {};
     const color = o.color;
     const edge = darken(color, 0.4);

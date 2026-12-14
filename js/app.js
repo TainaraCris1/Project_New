@@ -23,6 +23,7 @@
   let onlyEmpty = false;
   let scrollToNow = false;
   let obColor = S.COLORS[0].id;
+  let obForm = 'feminina';
   let sheet = null; // 'question' | 'thoughts' | 'year' | 'entry' | 'celebrate'
   let qd = null; // rascunho da pergunta
   let ed = null; // rascunho da lembrança de um ano
@@ -82,6 +83,7 @@
     return M.render({
       stage: stage == null ? d.stage : stage,
       color: S.state.profile.color,
+      form: S.state.profile.form,
       mood: d.mood,
       acc: d.acc
     });
@@ -117,6 +119,12 @@
     ).join('');
   }
 
+  function formPicker(selected, action) {
+    return `<div class="pills">${S.FORMS.map(
+      (f) => `<button type="button" class="pill" aria-pressed="${f.id === selected}" data-action="${action}" data-v="${f.id}">${f.label}</button>`
+    ).join('')}</div>`;
+  }
+
   function onboardingHTML() {
     const cur = S.currentYear();
     return `<main class="view welcome" style="--mascot:${obColor}">
@@ -131,6 +139,9 @@
           <input id="f-name" type="text" maxlength="30" autocomplete="given-name" placeholder="Seu nome ou apelido"></div>
         <div><label for="f-birth">Em que ano você nasceu?</label>
           <input id="f-birth" type="number" inputmode="numeric" min="1900" max="${cur}" placeholder="Ex.: 1990"></div>
+        <div><label>Silhueta do avatar</label>
+          <div id="ob-forms">${formPicker(obForm, 'ob-form')}</div>
+          <p class="small muted" style="margin-top:6px">Define como a chama vai ganhar forma. Dá para mudar depois no Perfil.</p></div>
         <div><label>Cor do avatar</label>
           <div class="swatches" id="ob-swatches">${swatches(obColor, 'ob-color')}</div></div>
         <p class="error" id="f-err" role="alert" hidden></p>
@@ -381,6 +392,8 @@
           <input id="p-name" type="text" maxlength="30" value="${esc(p.name)}"></div>
         <div><label for="p-birth">Ano de nascimento</label>
           <input id="p-birth" type="number" inputmode="numeric" min="1900" max="${cur}" value="${p.birthYear}"></div>
+        <div><label>Silhueta do avatar</label>
+          ${formPicker(p.form, 'pick-form')}</div>
         <div><label>Cor do avatar</label>
           <div class="swatches" id="p-swatches">${swatches(p.color, 'pick-color')}</div></div>
         <p class="error" id="p-err" role="alert" hidden></p>
@@ -719,6 +732,14 @@
       document.getElementById('flame-preview').innerHTML = M.render({ stage: 0, color: obColor });
       app.firstElementChild.style.setProperty('--mascot', obColor);
     },
+    'ob-form'(el) {
+      obForm = el.dataset.v;
+      document.getElementById('ob-forms').innerHTML = formPicker(obForm, 'ob-form');
+    },
+    'pick-form'(el) {
+      S.setProfile({ form: el.dataset.v });
+      render();
+    },
     'pick-color'(el) {
       S.setProfile({ color: el.dataset.v });
       render();
@@ -903,7 +924,7 @@
         err.hidden = false;
         return;
       }
-      S.setProfile({ name, birthYear: birth, color: obColor });
+      S.setProfile({ name, birthYear: birth, color: obColor, form: obForm });
       view = 'avatar';
       render();
       window.scrollTo(0, 0);

@@ -1030,6 +1030,16 @@ details summary {
   animation: pulse 4s ease-in-out infinite;
 }
 
+.m-glow {
+  animation: glow 3.2s ease-in-out infinite;
+}
+
+.m-lick {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flicker 2.2s ease-in-out infinite;
+}
+
 .m-ember {
   animation: ember 2.8s ease-in infinite;
 }
@@ -1045,6 +1055,16 @@ details summary {
   }
   50% {
     transform: translateY(-3px);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.85;
   }
 }
 

@@ -2,7 +2,7 @@
 
 Um jogo para o navegador (celular e computador). Tudo começa com uma **chama**. Conforme você registra a sua história, ela ganha forma e vira o seu **avatar**: um espelho do que você sabe, lembra e quer fazer.
 
-O visual é sóbrio: tema escuro por padrão (acompanha o claro/escuro do aparelho), ícones de traço fino, sem emojis, e um avatar em silhueta com a chama acesa no peito.
+O visual é sóbrio: tema escuro por padrão (acompanha o claro/escuro do aparelho), ícones de traço fino e sem emojis. O avatar é uma silhueta com a chama acesa no peito. Você escolhe a silhueta no começo (ou depois, no Perfil): **feminina**, uma sombra com cabelo de fogo, ou **neutra**.
 
 ## Como abrir
 

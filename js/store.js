@@ -14,6 +14,12 @@
     { id: '#8a90a6', label: 'Grafite' }
   ];
   // cores da primeira versão, convertidas para a paleta nova
+  // silhueta do avatar (mais formas podem ser adicionadas aqui e em mascot.js)
+  const FORMS = [
+    { id: 'feminina', label: 'Feminina' },
+    { id: 'neutra', label: 'Neutra' }
+  ];
+
   const LEGACY_COLORS = {
     '#7c5cff': '#6c7bff', '#ff7a59': '#d9556b', '#35c28b': '#2fae8a',
     '#ffb938': '#e0983c', '#3fa9f5': '#3aa6c7', '#ff6fae': '#d9556b'
@@ -95,6 +101,7 @@
       out.profile = {
         name: String(p.name || '').trim().slice(0, 30) || 'Você',
         color: COLORS.some((c) => c.id === (LEGACY_COLORS[p.color] || p.color)) ? LEGACY_COLORS[p.color] || p.color : COLORS[0].id,
+        form: p.form === 'feminina' ? 'feminina' : 'neutra',
         birthYear: birth,
         createdAt: Number(p.createdAt) || Date.now()
       };
@@ -236,7 +243,7 @@
   }
 
   root.Store = {
-    COLORS, HORIZON, currentYear, load, save,
+    COLORS, FORMS, HORIZON, currentYear, load, save,
     get state() { return state; },
     get persistent() { return persistent; },
     setProfile, setAnswer, clearAnswer, addEntry, updateEntry, deleteEntry, setYearForgot,
