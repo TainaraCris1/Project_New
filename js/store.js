@@ -6,13 +6,18 @@
   const KEY = 'mascote-da-vida.v2';
   const HORIZON = 10; // anos de futuro na linha do tempo
   const COLORS = [
-    { id: '#7c5cff', label: 'Violeta' },
-    { id: '#ff7a59', label: 'Coral' },
-    { id: '#35c28b', label: 'Menta' },
-    { id: '#ffb938', label: 'Mel' },
-    { id: '#3fa9f5', label: 'Céu' },
-    { id: '#ff6fae', label: 'Rosa' }
+    { id: '#6c7bff', label: 'Índigo' },
+    { id: '#2fae8a', label: 'Esmeralda' },
+    { id: '#e0983c', label: 'Âmbar' },
+    { id: '#d9556b', label: 'Rubi' },
+    { id: '#3aa6c7', label: 'Ciano' },
+    { id: '#8a90a6', label: 'Grafite' }
   ];
+  // cores da primeira versão, convertidas para a paleta nova
+  const LEGACY_COLORS = {
+    '#7c5cff': '#6c7bff', '#ff7a59': '#d9556b', '#35c28b': '#2fae8a',
+    '#ffb938': '#e0983c', '#3fa9f5': '#3aa6c7', '#ff6fae': '#d9556b'
+  };
 
   const J = root.Journey;
   let state = null;
@@ -89,7 +94,7 @@
       if (!Number.isInteger(birth) || birth < 1900 || birth > cur) return null;
       out.profile = {
         name: String(p.name || '').trim().slice(0, 30) || 'Você',
-        color: COLORS.some((c) => c.id === p.color) ? p.color : COLORS[0].id,
+        color: COLORS.some((c) => c.id === (LEGACY_COLORS[p.color] || p.color)) ? LEGACY_COLORS[p.color] || p.color : COLORS[0].id,
         birthYear: birth,
         createdAt: Number(p.createdAt) || Date.now()
       };

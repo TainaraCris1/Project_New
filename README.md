@@ -1,6 +1,8 @@
 # Meu Mascote da Vida
 
-Um jogo para o navegador (celular e computador). Tudo começa com uma **chama**. Conforme você conta a sua história, ela vira o seu **avatar**: você em forma de mascote, um espelho do que você sabe, lembra e quer fazer.
+Um jogo para o navegador (celular e computador). Tudo começa com uma **chama**. Conforme você registra a sua história, ela ganha forma e vira o seu **avatar**: um espelho do que você sabe, lembra e quer fazer.
+
+O visual é sóbrio: tema escuro por padrão (acompanha o claro/escuro do aparelho), ícones de traço fino, sem emojis, e um avatar em silhueta com a chama acesa no peito.
 
 ## Como abrir
 
@@ -16,10 +18,10 @@ Não precisa instalar nada nem saber programar para usar.
 | **Fases** | Chama → Criança → Adolescente → Adulto → Sabedoria. O avatar só evolui quando você responde as perguntas **essenciais** de cada capítulo (Despertar, Infância, Juventude, Maturidade). |
 | **Perguntas** (aba Jornada) | Estudos (fundamental, médio, superior, pós), idiomas e nível, onde nasceu, onde cresceu, primeiro trabalho, o que faz hoje, objetivos… |
 | **Não sei / Não lembro** | São respostas honestas e ficam registradas no Espelho para você revisitar. Mas **não** fazem o avatar evoluir. |
-| **Selos e acessórios** | Cada conquista dá um selo, e alguns aparecem no avatar: mochila (fundamental), óculos (médio), capelo (superior), estrelas (pós), globo (2+ idiomas), gravata (trabalho), medalha (10 anos contados) e coração (raízes). |
-| **Linha do tempo** (aba Anos) | Cada ano da sua vida, do nascimento até 10 anos no futuro. Conte o que lembra ou o que espera, ou marque "não lembro deste ano". |
-| **Pensamentos** | Toque no avatar: ele mostra o que você pediu para ele lembrar (os atrasados e de hoje primeiro). "Esvaziar a cabeça" guarda qualquer coisa com ele, com data opcional. |
-| **Espelho** | O que você sabe, não sabe, lembra e não lembra, com habilidades (estudos, idiomas, memória da vida, autoconhecimento, cabeça leve) e os selos. |
+| **Selos e acessórios** | Cada conquista dá um selo, e alguns aparecem no avatar: mochila (Base escolar), óculos (Ensino médio), capelo (Graduação), estrelas (Pós-graduação), globo (Bilíngue), gravata (Atuação), medalha (Memória ativa) e coração (Raízes). |
+| **Linha do tempo** (aba Anos) | Cada ano da sua vida, do nascimento até 10 anos no futuro. Registre o que lembra ou o que espera, ou marque "não lembro deste ano". |
+| **Pensamentos** | Toque no avatar: ele mostra o que você pediu para ele guardar (os atrasados e os de hoje primeiro). "Descarregar a mente" registra qualquer coisa, com data opcional, para você poder soltar. |
+| **Espelho** | O que você sabe, não sabe, lembra e não lembra, com habilidades (estudos, idiomas, memória da vida, autoconhecimento, mente leve) e os selos. |
 
 ## Seus dados
 
@@ -30,13 +32,15 @@ Não precisa instalar nada nem saber programar para usar.
 
 ```
 index.html            a página
-css/style.css         aparência
+css/style.css         aparência (tema escuro e claro)
+js/icons.js           os ícones de traço fino
 js/journey.js         perguntas, capítulos, selos e habilidades (as regras do jogo)
 js/store.js           salvar e carregar os dados, backup
 js/mascot.js          o desenho do avatar (SVG)
 js/app.js             as telas e os botões
 sw.js                 faz funcionar sem internet
 manifest.webmanifest  permite instalar no celular
+icons/                ícone do app (a chama)
 ```
 
 Para mudar as perguntas, os selos ou os nomes das fases, edite `js/journey.js`.

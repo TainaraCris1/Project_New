@@ -6,18 +6,18 @@
   'use strict';
 
   const STAGES = [
-    { name: 'Chama', blurb: 'Uma pequena chama, ainda sem a sua cara.' },
-    { name: 'Criança', blurb: 'A chama ganhou corpo e já sabe de onde você veio.' },
-    { name: 'Adolescente', blurb: 'Crescendo: já conhece a sua infância e a escola.' },
-    { name: 'Adulto', blurb: 'Já sabe da sua juventude, dos estudos e dos idiomas.' },
-    { name: 'Sabedoria', blurb: 'O seu espelho completo: o que viveu, sabe e quer.' }
+    { name: 'Chama', blurb: 'O ponto de partida. Ainda sem forma.' },
+    { name: 'Criança', blurb: 'Sua origem tem forma. Faltam a infância e a escola.' },
+    { name: 'Adolescente', blurb: 'Infância registrada. Agora a juventude e os estudos.' },
+    { name: 'Adulto', blurb: 'Juventude, estudos e idiomas registrados.' },
+    { name: 'Sabedoria', blurb: 'O espelho completo: o que você viveu, sabe e quer.' }
   ];
 
   const CHAPTERS = [
-    { id: 'despertar', name: 'Despertar', icon: '🔥', goal: 'a chama virar Criança' },
-    { id: 'infancia', name: 'Infância', icon: '🧸', goal: 'virar Adolescente' },
-    { id: 'juventude', name: 'Juventude', icon: '🎒', goal: 'virar Adulto' },
-    { id: 'maturidade', name: 'Maturidade', icon: '🌳', goal: 'chegar à Sabedoria' }
+    { id: 'despertar', name: 'Despertar', icon: 'flame', goal: 'a chama ganhar forma' },
+    { id: 'infancia', name: 'Infância', icon: 'sprout', goal: 'a fase Adolescente' },
+    { id: 'juventude', name: 'Juventude', icon: 'compass', goal: 'a fase Adulto' },
+    { id: 'maturidade', name: 'Maturidade', icon: 'tree', goal: 'a fase Sabedoria' }
   ];
 
   const LEVELS = [
@@ -103,39 +103,39 @@
   ];
 
   const STATUS = {
-    answered: { label: 'Sei', icon: '✅' },
-    unknown: { label: 'Não sei', icon: '🤷' },
-    forgot: { label: 'Não lembro', icon: '💭' }
+    answered: { label: 'Sei', icon: 'check-circle' },
+    unknown: { label: 'Não sei', icon: 'help' },
+    forgot: { label: 'Não lembro', icon: 'clock' }
   };
 
   const BADGES = [
-    { id: 'faisca', icon: '✨', title: 'Faísca', desc: 'Você acendeu a sua chama.',
+    { id: 'faisca', icon: 'sparkle', title: 'Ponto de partida', desc: 'Você acendeu a sua chama.',
       test: (c) => c.hasProfile },
-    { id: 'raizes', icon: '🌳', title: 'Raízes', desc: 'Contou onde nasceu e onde cresceu.', acc: 'coracao',
+    { id: 'raizes', icon: 'tree', title: 'Raízes', desc: 'Contou onde nasceu e onde cresceu.', acc: 'coracao',
       test: (c) => c.ok('local_nascimento') && c.ok('onde_cresceu') },
-    { id: 'mochila', icon: '🎒', title: 'Mochila de estudante', desc: 'Ensino fundamental completo.', acc: 'mochila',
+    { id: 'mochila', icon: 'backpack', title: 'Base escolar', desc: 'Ensino fundamental completo.', acc: 'mochila',
       test: (c) => c.edu.fundamental > 0 },
-    { id: 'oculos', icon: '👓', title: 'Olhar de estudioso', desc: 'Ensino médio completo.', acc: 'oculos',
+    { id: 'oculos', icon: 'glasses', title: 'Ensino médio', desc: 'Ensino médio completo.', acc: 'oculos',
       test: (c) => c.edu.medio > 0 },
-    { id: 'capelo', icon: '🎓', title: 'Capelo', desc: 'Ensino superior completo.', acc: 'capelo',
+    { id: 'capelo', icon: 'cap', title: 'Graduação', desc: 'Ensino superior completo.', acc: 'capelo',
       test: (c) => c.edu.superior > 0 },
-    { id: 'estrelas', icon: '🌟', title: 'Estrelas da pesquisa', desc: 'Pós-graduação, mestrado ou doutorado.',
+    { id: 'estrelas', icon: 'star', title: 'Pós-graduação', desc: 'Pós-graduação, mestrado ou doutorado.',
       acc: 'estrelas', test: (c) => c.edu.superior > 1 },
-    { id: 'bilingue', icon: '🌍', title: 'Bilíngue', desc: 'Fala pelo menos 2 idiomas.', acc: 'globo',
+    { id: 'bilingue', icon: 'globe', title: 'Bilíngue', desc: 'Fala pelo menos 2 idiomas.', acc: 'globo',
       test: (c) => c.languages.length >= 2 },
-    { id: 'poliglota', icon: '🗣️', title: 'Poliglota', desc: 'Fala 3 idiomas ou mais.',
+    { id: 'poliglota', icon: 'chat', title: 'Poliglota', desc: 'Fala 3 idiomas ou mais.',
       test: (c) => c.languages.length >= 3 },
-    { id: 'profissional', icon: '💼', title: 'Gravata-borboleta', desc: 'Contou o que faz hoje.', acc: 'gravata',
+    { id: 'profissional', icon: 'briefcase', title: 'Atuação', desc: 'Contou o que faz hoje.', acc: 'gravata',
       test: (c) => c.ok('ocupacao') },
-    { id: 'narrador', icon: '📖', title: 'Narrador', desc: 'Contou 5 lembranças de anos da sua vida.',
+    { id: 'narrador', icon: 'book', title: 'Narrador', desc: 'Contou 5 lembranças de anos da sua vida.',
       test: (c) => c.memories >= 5 },
-    { id: 'medalha', icon: '🏅', title: 'Memória de elefante', desc: '10 anos da sua vida com lembranças.',
+    { id: 'medalha', icon: 'medal', title: 'Memória ativa', desc: '10 anos da sua vida com lembranças.',
       acc: 'medalha', test: (c) => c.yearsFilled >= 10 },
-    { id: 'espelho', icon: '🪞', title: 'Espelho honesto', desc: 'Admitiu 3 vezes "não sei" ou "não lembro".',
+    { id: 'espelho', icon: 'mirror', title: 'Espelho honesto', desc: 'Admitiu 3 vezes "não sei" ou "não lembro".',
       test: (c) => c.gaps >= 3 },
-    { id: 'leve', icon: '🪶', title: 'Cabeça leve', desc: 'Resolveu 5 pensamentos que estavam com o avatar.',
+    { id: 'leve', icon: 'feather', title: 'Mente leve', desc: 'Resolveu 5 pensamentos que estavam com o avatar.',
       test: (c) => c.thoughtsDone >= 5 },
-    { id: 'sabedoria', icon: '🔥', title: 'Chama completa', desc: 'Chegou à fase Sabedoria.',
+    { id: 'sabedoria', icon: 'flame', title: 'Chama completa', desc: 'Chegou à fase Sabedoria.',
       test: (c) => c.stage >= 4 }
   ];
 
@@ -264,14 +264,14 @@
     // habilidades
     const langPts = languages.reduce((s, l) => s + (LEVELS.find((x) => x.id === l.level) || LEVELS[0]).pts, 0);
     const skills = [
-      { id: 'estudos', icon: '📚', label: 'Estudos', value: eduPts / 4, text: eduText },
-      { id: 'idiomas', icon: '🗣️', label: 'Idiomas', value: Math.min(1, langPts / 12),
+      { id: 'estudos', icon: 'book', label: 'Estudos', value: eduPts / 4, text: eduText },
+      { id: 'idiomas', icon: 'globe', label: 'Idiomas', value: Math.min(1, langPts / 12),
         text: languages.length ? languages.length + (languages.length === 1 ? ' idioma' : ' idiomas') : 'Ainda sem respostas' },
-      { id: 'memoria', icon: '🧠', label: 'Memória da vida', value: yearsTotal ? yearsFilled / yearsTotal : 0,
+      { id: 'memoria', icon: 'calendar', label: 'Memória da vida', value: yearsTotal ? yearsFilled / yearsTotal : 0,
         text: yearsFilled + ' de ' + yearsTotal + ' anos' },
-      { id: 'conhecimento', icon: '🪞', label: 'Autoconhecimento', value: counts.answered / counts.total,
+      { id: 'conhecimento', icon: 'mirror', label: 'Autoconhecimento', value: counts.answered / counts.total,
         text: counts.answered + ' de ' + counts.total + ' respostas' },
-      { id: 'leveza', icon: '🪶', label: 'Cabeça leve', value: Math.min(1, thoughtsDone / 10),
+      { id: 'leveza', icon: 'feather', label: 'Mente leve', value: Math.min(1, thoughtsDone / 10),
         text: thoughtsDone + (thoughtsDone === 1 ? ' pensamento resolvido' : ' pensamentos resolvidos') }
     ];
 

@@ -1,7 +1,7 @@
 /* Deixa o jogo funcionar sem internet depois da primeira visita. */
-const CACHE = 'mascote-v1';
+const CACHE = 'mascote-v2';
 const FILES = [
-  './', 'index.html', 'css/style.css', 'js/journey.js', 'js/store.js', 'js/mascot.js', 'js/app.js',
+  './', 'index.html', 'css/style.css', 'js/icons.js', 'js/journey.js', 'js/store.js', 'js/mascot.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 

@@ -1,10 +1,10 @@
-/* Desenha o avatar em SVG.
- * stage 0 = a chama; 1..4 = a chama vira um corpo que cresce (e mantém a chama na cabeça).
+/* Desenha o avatar em SVG: uma silhueta com a chama no peito.
+ * stage 0 = só a chama; 1..4 = a figura ganha forma (criança, adolescente, adulto, sabedoria).
  * acc = acessórios ganhos como selos (mochila, óculos, capelo...). */
 (function (root) {
   'use strict';
 
-  const INK = '#2a2540';
+  const INK = '#14161f';
   let counter = 0;
 
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
@@ -29,190 +29,153 @@
   const lighten = (hex, t) => mix(hex, '#ffffff', t);
   const darken = (hex, t) => mix(hex, '#000000', t);
 
-  const BLOB = {
-    1: { rx: 50, ry: 46, eye: 12, flame: 0.62 },
-    2: { rx: 55, ry: 62, eye: 11, flame: 0.7 },
-    3: { rx: 60, ry: 74, eye: 10, flame: 0.78 },
-    4: { rx: 62, ry: 80, eye: 10, flame: 0.88 }
+  // sw = meia largura dos ombros, top = topo do tronco, hr/hy = raio e centro da cabeça
+  const FIG = {
+    1: { sw: 42, top: 192, hr: 31, hy: 154, nw: 17, r: 22, glyph: 0.36 },
+    2: { sw: 50, top: 174, hr: 30, hy: 137, nw: 18, r: 28, glyph: 0.42 },
+    3: { sw: 60, top: 162, hr: 29, hy: 126, nw: 19, r: 34, glyph: 0.48 },
+    4: { sw: 68, top: 156, hr: 29, hy: 118, nw: 20, r: 38, glyph: 0.55 }
   };
+  const BASE = 238;
+  const FRAME = [[88, 160], [100, 150], [82, 168], [64, 186], [42, 208]];
 
-  function geom(stage) {
-    const b = BLOB[stage];
-    const cx = 120;
-    const cy = 236 - b.ry;
-    return {
-      cx, cy, rx: b.rx, ry: b.ry, top: cy - b.ry, eyeR: b.eye, flame: b.flame,
-      eyeY: cy - b.ry * 0.08,
-      eyeDx: b.rx * 0.4,
-      mouthY: cy + b.ry * 0.24,
-      bowY: cy + b.ry * 0.52
-    };
-  }
-
-  const STAR = 'M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z';
-  // chama: base em (0,0), ponta em (0,-64)
+  const STAR = 'M0 -7 L1.8 -1.8 L7 0 L1.8 1.8 L0 7 L-1.8 1.8 L-7 0 L-1.8 -1.8 Z';
+  // chama: base em (0,0), ponta em (0,-65)
   const FLAME =
     'M0 0 C-17 0 -25 -14 -22 -27 C-20 -37 -11 -42 -9 -53 C-8 -58 -4 -61 -1 -65 ' +
     'C3 -57 15 -51 21 -37 C27 -23 22 0 0 0 Z';
 
-  function flame(x, y, s, extra) {
-    return `<g transform="translate(${x} ${y}) scale(${s})"><g class="m-flicker ${extra || ''}">
-      <path d="${FLAME}" fill="#ff8a1f" stroke="#d9540c" stroke-width="${2.6 / s > 4 ? 4 : 2.6 / s}" stroke-linejoin="round"/>
-      <path d="${FLAME}" transform="translate(0 -3) scale(.6)" fill="#ffd54a"/>
-      <path d="${FLAME}" transform="translate(0 -4) scale(.3)" fill="#fff4b8"/>
+  function geom(stage) {
+    const f = FIG[stage];
+    return Object.assign({ cx: 120, base: BASE, th: BASE - f.top }, f);
+  }
+
+  function flameGlyph(x, y, s, id) {
+    return `<g transform="translate(${x} ${y}) scale(${s})"><g class="m-flicker">
+      <path d="${FLAME}" fill="url(#${id}-f)"/>
+      <path d="${FLAME}" transform="translate(0 -3) scale(.55)" fill="#fff0c4" opacity=".92"/>
     </g></g>`;
-  }
-
-  function eyes(g, mood) {
-    const { cx, eyeY: y, eyeDx: dx, eyeR: r } = g;
-    if (mood === 'sleepy') {
-      return [-1, 1]
-        .map((s) => {
-          const x = cx + s * dx;
-          return `<path d="M${x - r} ${y} Q${x} ${y + r * 1.1} ${x + r} ${y}" fill="none"
-                  stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
-        })
-        .join('');
-    }
-    const look = mood === 'curious' ? [2.5, -2.5] : [1, 1];
-    return [-1, 1]
-      .map((s) => {
-        const x = cx + s * dx;
-        return `<g class="m-eye">
-          <circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="2.5"/>
-          <circle cx="${x + look[0]}" cy="${y + look[1]}" r="${r * 0.58}" fill="${INK}"/>
-          <circle cx="${x + look[0] + r * 0.25}" cy="${y + look[1] - r * 0.25}" r="${r * 0.2}" fill="#fff"/>
-        </g>`;
-      })
-      .join('');
-  }
-
-  function mouth(g, mood) {
-    const { cx, mouthY: y } = g;
-    if (mood === 'sleepy') {
-      return `<path d="M${cx - 5} ${y + 2} L${cx + 5} ${y + 2}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
-    }
-    if (mood === 'curious') return `<ellipse cx="${cx}" cy="${y + 3}" rx="5" ry="6" fill="${INK}"/>`;
-    return `<path d="M${cx - 10} ${y} Q${cx} ${y + 12} ${cx + 10} ${y}" fill="none"
-            stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
   }
 
   /* ---------- acessórios (selos que aparecem no avatar) ---------- */
 
   function backpack(g) {
-    const x = g.cx + g.rx - 16;
-    const y = g.cy - g.ry * 0.35;
-    return `<g>
-      <rect x="${x}" y="${y}" width="36" height="${g.ry * 0.95}" rx="13" fill="#c47a3d" stroke="#7a4a1f" stroke-width="3"/>
-      <rect x="${x + 14}" y="${y + g.ry * 0.5}" width="18" height="14" rx="5" fill="#a9622a" stroke="#7a4a1f" stroke-width="2"/>
-    </g>`;
+    const x = g.cx + g.sw - 14;
+    return `<rect x="${x}" y="${g.top + 12}" width="28" height="${g.th * 0.6}" rx="9" fill="#a8742f" stroke="#5e3f14" stroke-width="2"/>
+      <rect x="${x + 9}" y="${g.top + 12 + g.th * 0.3}" width="14" height="10" rx="3" fill="#8a5c22" stroke="#5e3f14" stroke-width="1.5"/>`;
   }
 
-  function backpackStrap(g) {
-    return `<path d="M${g.cx + g.rx * 0.86} ${g.cy - g.ry * 0.2} Q${g.cx + g.rx * 0.6} ${g.cy + g.ry * 0.2} ${
-      g.cx + g.rx * 0.74
-    } ${g.cy + g.ry * 0.62}" fill="none" stroke="#8c5a2b" stroke-width="6" stroke-linecap="round"/>`;
+  function strap(g) {
+    return `<path d="M${g.cx + g.sw * 0.5} ${g.top + 2} L${g.cx + g.sw * 0.64} ${g.base - 2}" fill="none"
+      stroke="#8a5c22" stroke-width="6" stroke-linecap="round"/>`;
   }
 
   function glasses(g) {
-    const r = g.eyeR + 5;
-    const xl = g.cx - g.eyeDx;
-    const xr = g.cx + g.eyeDx;
-    const y = g.eyeY;
-    return `<g fill="rgba(255,255,255,.18)" stroke="${INK}" stroke-width="3.5" stroke-linecap="round">
-      <circle cx="${xl}" cy="${y}" r="${r}"/><circle cx="${xr}" cy="${y}" r="${r}"/>
-      <path d="M${xl + r} ${y} L${xr - r} ${y}" fill="none"/>
-      <path d="M${xl - r} ${y} L${g.cx - g.rx + 3} ${y - 4}" fill="none"/>
-      <path d="M${xr + r} ${y} L${g.cx + g.rx - 3} ${y - 4}" fill="none"/>
+    const r = g.hr * 0.3;
+    const dx = g.hr * 0.42;
+    const y = g.hy + g.hr * 0.05;
+    return `<g fill="rgba(255,255,255,.14)" stroke="${INK}" stroke-width="2.4" stroke-linecap="round">
+      <circle cx="${g.cx - dx}" cy="${y}" r="${r}"/><circle cx="${g.cx + dx}" cy="${y}" r="${r}"/>
+      <path d="M${g.cx - dx + r} ${y} L${g.cx + dx - r} ${y}" fill="none"/>
+      <path d="M${g.cx - dx - r} ${y} L${g.cx - g.hr + 1} ${y - 2}" fill="none"/>
+      <path d="M${g.cx + dx + r} ${y} L${g.cx + g.hr - 1} ${y - 2}" fill="none"/>
     </g>`;
   }
 
   function gradCap(g) {
-    return `<g transform="translate(${g.cx - 16} ${g.top + 4}) rotate(-8)" stroke="#14141f" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M-17 4 L-17 17 Q0 27 17 17 L17 4 Z" fill="#3a3a55"/>
-      <path d="M-34 0 L0 -14 L34 0 L0 14 Z" fill="#2b2b3f"/>
-      <path d="M34 0 L34 17" fill="none" stroke="#e0a800"/>
-      <circle cx="34" cy="19" r="3.6" fill="#ffd24d" stroke="#e0a800" stroke-width="1.5"/>
+    const w = g.hr;
+    return `<g transform="translate(${g.cx} ${g.hy - g.hr + 3}) rotate(-6)" stroke="rgba(255,255,255,.28)" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M${-w * 0.8} 2 L${-w * 0.8} 12 Q0 22 ${w * 0.8} 12 L${w * 0.8} 2 Z" fill="#242838"/>
+      <path d="M${-w * 1.35} 0 L0 ${-w * 0.5} L${w * 1.35} 0 L0 ${w * 0.5} Z" fill="#2f3446"/>
+      <path d="M${w * 1.35} 0 L${w * 1.35} 15" fill="none" stroke="#e3a93b" stroke-width="2"/>
+      <circle cx="${w * 1.35}" cy="17" r="2.8" fill="#e3a93b" stroke="none"/>
     </g>`;
   }
 
   function globe(g) {
-    return `<g transform="translate(${g.cx - g.rx - 6} ${g.top + 30})"><g class="m-float">
-      <circle r="14" fill="#4aa8ff" stroke="#1f6fbf" stroke-width="2.5"/>
-      <path d="M-8 -6 Q-2 -12 3 -7 Q-1 -2 -6 0 Z M2 3 Q9 1 9 8 Q4 12 1 8 Z" fill="#5fd47c"/>
-      <ellipse rx="6" ry="14" fill="none" stroke="#1f6fbf" stroke-width="1.2" opacity=".6"/>
+    return `<g transform="translate(${g.cx - g.sw - 10} ${g.hy - g.hr * 0.3})"><g class="m-float">
+      <circle r="13" fill="rgba(141,180,255,.14)" stroke="#8db4ff" stroke-width="1.8"/>
+      <ellipse rx="5.2" ry="13" fill="none" stroke="#8db4ff" stroke-width="1.4"/>
+      <path d="M-13 0H13" stroke="#8db4ff" stroke-width="1.4"/>
     </g></g>`;
   }
 
   function bowtie(g) {
-    return `<g transform="translate(${g.cx} ${g.bowY})" stroke="#1f3aa8" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M0 0 L-17 -10 L-17 10 Z" fill="#3b5bdb"/><path d="M0 0 L17 -10 L17 10 Z" fill="#3b5bdb"/>
-      <circle r="5" fill="#5c7cff"/>
+    return `<g transform="translate(${g.cx} ${g.top + 9})" stroke="rgba(255,255,255,.35)" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M0 0 L-12 -7 L-12 7 Z" fill="#8a3347"/><path d="M0 0 L12 -7 L12 7 Z" fill="#8a3347"/>
+      <rect x="-3" y="-3.5" width="6" height="7" rx="1.5" fill="#a64058"/>
     </g>`;
   }
 
   function medal(g) {
-    return `<g transform="translate(${g.cx - g.rx * 0.55} ${g.cy + g.ry * 0.58})">
-      <path d="M-7 0 L-9 14 L-3 11 L0 15 Z" fill="#e5484d"/><path d="M7 0 L9 14 L3 11 L0 15 Z" fill="#3b5bdb"/>
-      <circle r="9" fill="#ffd24d" stroke="#b8860b" stroke-width="2.5"/>
-      <path d="M0 -5 L1.6 -1.5 L5 -1.2 L2.4 1.2 L3.2 4.6 L0 2.8 L-3.2 4.6 L-2.4 1.2 L-5 -1.2 L-1.6 -1.5 Z" fill="#b8860b"/>
+    return `<g transform="translate(${g.cx - g.sw * 0.58} ${g.top + g.th * 0.3})">
+      <path d="M-5 0 L-6 11 L0 8 L6 11 L5 0 Z" fill="#3b5bdb" opacity=".9"/>
+      <circle cy="13" r="6.2" fill="#e3a93b" stroke="#9a6d12" stroke-width="1.6"/>
     </g>`;
   }
 
   function heart(g) {
-    return `<g transform="translate(${g.cx + g.rx * 0.95} ${g.top + 30}) scale(1.35)"><g class="m-float">
-      <path d="M0 5 C-10 -3 -9 -11 -4 -11 C-2 -11 0 -9 0 -8 C0 -9 2 -11 4 -11 C9 -11 10 -3 0 5 Z"
-            fill="#ff5d7d" stroke="#c22e52" stroke-width="1.6"/>
+    return `<g transform="translate(${g.cx + g.hr + 28} ${g.hy - g.hr * 0.05})"><g class="m-float">
+      <path d="M0 6 C-11 -2 -10 -11 -5 -11 C-2 -11 0 -9 0 -8 C0 -9 2 -11 5 -11 C10 -11 11 -2 0 6 Z"
+        fill="rgba(255,107,129,.2)" stroke="#ff6b81" stroke-width="1.8" stroke-linejoin="round"/>
     </g></g>`;
   }
 
   function sparkles(g) {
     const spots = [
-      [g.cx - g.rx - 14, g.cy - g.ry * 0.25, 1.2],
-      [g.cx + g.rx + 12, g.cy - g.ry * 0.05, 1],
-      [g.cx + g.rx * 0.2, g.top - 38, 0.9]
+      [g.cx - g.sw - 14, g.top - 8, 1.1],
+      [g.cx + g.sw + 12, g.top - 18, 0.9],
+      [g.cx - g.hr - 22, g.hy - g.hr - 4, 1]
     ];
     return spots
       .map(
         (s, i) => `<g transform="translate(${s[0]} ${s[1]}) scale(${s[2]})"><path d="${STAR}" class="m-twinkle"
-          style="animation-delay:${(i * 0.7).toFixed(1)}s" fill="#ffd24d" stroke="#e0a800" stroke-width="1"/></g>`
+          style="animation-delay:${(i * 0.8).toFixed(1)}s" fill="#ffd27a"/></g>`
       )
       .join('');
   }
 
   /* ---------- montagem ---------- */
 
-  function chama(o, id) {
-    const color = o.color;
-    const g = { cx: 120, eyeY: 192, eyeDx: 15, eyeR: 8.5, mouthY: 210 };
-    const sparks = [
-      [98, 120, 0], [146, 112, 0.8], [120, 96, 1.6]
-    ]
-      .map((s) => `<circle class="m-ember" style="animation-delay:${s[2]}s" cx="${s[0]}" cy="${s[1]}" r="3" fill="#ffd54a"/>`)
-      .join('');
+  function defs(id, color) {
     return `<defs>
-        <radialGradient id="${id}-a">
-          <stop offset="0" stop-color="${lighten(color, 0.5)}" stop-opacity=".8"/>
-          <stop offset="1" stop-color="${lighten(color, 0.5)}" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <circle class="m-pulse" cx="120" cy="178" r="100" fill="url(#${id}-a)"/>
-      <ellipse cx="120" cy="240" rx="40" ry="6" fill="${INK}" opacity=".14"/>
-      ${sparks}
-      ${flame(120, 234, 1.95)}
-      ${eyes(g, o.mood)}
-      <circle cx="${120 - 27}" cy="${205}" r="5.5" fill="#ff6a6a" opacity=".45"/>
-      <circle cx="${120 + 27}" cy="${205}" r="5.5" fill="#ff6a6a" opacity=".45"/>
-      ${mouth(g, o.mood)}`;
+      <linearGradient id="${id}-b" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${lighten(color, 0.22)}"/>
+        <stop offset="1" stop-color="${darken(color, 0.22)}"/>
+      </linearGradient>
+      <linearGradient id="${id}-f" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0" stop-color="#ff6a1a"/>
+        <stop offset=".6" stop-color="#ff9d3d"/>
+        <stop offset="1" stop-color="#ffd27a"/>
+      </linearGradient>
+      <radialGradient id="${id}-e">
+        <stop offset="0" stop-color="#ffb347" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="${id}-a">
+        <stop offset="0" stop-color="${color}" stop-opacity=".38"/>
+        <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+      </radialGradient>
+    </defs>`;
+  }
+
+  function chama(o, id) {
+    const embers = [[100, 124, 0], [142, 116, 0.9], [122, 100, 1.7]]
+      .map((s) => `<circle class="m-ember" style="animation-delay:${s[2]}s" cx="${s[0]}" cy="${s[1]}" r="2.2" fill="#ffd27a"/>`)
+      .join('');
+    const dim = o.mood === 'sleepy' ? 0.55 : 1;
+    return `${defs(id, o.color)}
+      <circle class="m-pulse" cx="120" cy="180" r="92" fill="url(#${id}-a)"/>
+      <ellipse cx="120" cy="240" rx="34" ry="5" fill="url(#${id}-e)" opacity=".9"/>
+      <g opacity="${dim}">${embers}${flameGlyph(120, 234, 1.95, id)}</g>`;
   }
 
   function render(opts) {
-    const o = Object.assign({ stage: 1, color: '#7c5cff', mood: 'happy', acc: {} }, opts);
+    const o = Object.assign({ stage: 1, color: '#6c7bff', mood: 'happy', acc: {} }, opts);
     const stage = clamp(Math.round(o.stage), 0, 4);
     const id = 'mm' + ++counter;
-    const label = stage === 0 ? 'Seu avatar: uma pequena chama' : 'Seu avatar na fase ' + stage + ' de 4';
-    // cada fase usa um enquadramento: o avatar ocupa mais altura conforme cresce
-    const frame = [[90, 162], [100, 152], [62, 190], [28, 224], [10, 242]][stage];
+    const label = stage === 0 ? 'Seu avatar: a chama inicial' : 'Seu avatar na fase ' + stage + ' de 4';
+    const frame = FRAME[stage];
     const wrap = (inner) =>
       `<svg class="mascot-svg" viewBox="0 ${frame[0]} 240 ${frame[1]}" role="img" aria-label="${label}"
         xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
@@ -220,86 +183,52 @@
     if (stage === 0) return wrap(chama(o, id));
 
     const g = geom(stage);
-    const color = o.color;
-    const dark = darken(color, 0.38);
     const acc = o.acc || {};
-    const body = `fill="${color}" stroke="${dark}" stroke-width="3.5" stroke-linejoin="round"`;
-    const p = [];
+    const color = o.color;
+    const edge = darken(color, 0.4);
+    const tilt = o.mood === 'sleepy' ? 9 : o.mood === 'curious' ? -6 : 0;
+    const core = o.mood === 'sleepy' ? 0.5 : o.mood === 'curious' ? 0.85 : 1;
+    const bodyAttrs = `fill="url(#${id}-b)" stroke="${edge}" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round"`;
+    const r = g.r;
+    const torso =
+      `M${g.cx - g.sw} ${g.base - 8} L${g.cx - g.sw} ${g.top + r} Q${g.cx - g.sw} ${g.top} ${g.cx - g.sw + r} ${g.top} ` +
+      `L${g.cx + g.sw - r} ${g.top} Q${g.cx + g.sw} ${g.top} ${g.cx + g.sw} ${g.top + r} L${g.cx + g.sw} ${g.base - 8} ` +
+      `Q${g.cx + g.sw} ${g.base} ${g.cx + g.sw - 8} ${g.base} L${g.cx - g.sw + 8} ${g.base} Q${g.cx - g.sw} ${g.base} ${g.cx - g.sw} ${g.base - 8} Z`;
+    const coreY = g.top + g.th * 0.52;
+    const glyphBase = coreY + (65 * g.glyph) / 2;
+    const p = [defs(id, color)];
 
-    p.push(`<defs>
-      <linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${lighten(color, 0.32)}"/>
-        <stop offset="1" stop-color="${darken(color, 0.06)}"/>
-      </linearGradient>
-      <radialGradient id="${id}-a">
-        <stop offset="0" stop-color="${lighten(color, 0.55)}" stop-opacity=".75"/>
-        <stop offset="1" stop-color="${lighten(color, 0.55)}" stop-opacity="0"/>
-      </radialGradient>
-    </defs>`);
-
-    if (stage >= 4) {
-      p.push(`<circle class="m-pulse" cx="${g.cx}" cy="${g.cy - 6}" r="${g.ry + 46}" fill="url(#${id}-a)"/>`);
-    }
-    p.push(`<ellipse cx="120" cy="240" rx="${g.rx * 0.95}" ry="7" fill="${INK}" opacity=".12"/>`);
+    if (stage >= 4) p.push(`<circle class="m-pulse" cx="${g.cx}" cy="${g.hy + 30}" r="${g.sw + 62}" fill="url(#${id}-a)"/>`);
+    p.push(`<ellipse cx="120" cy="241" rx="${g.sw + 14}" ry="4.5" fill="${INK}" opacity=".16"/>`);
     if (acc.mochila) p.push(backpack(g));
 
     p.push('<g class="m-bob">');
+    // pescoço, tronco e cabeça
+    p.push(`<rect x="${g.cx - g.nw / 2}" y="${g.hy + g.hr - 8}" width="${g.nw}" height="${g.top - g.hy - g.hr + 14}" ${bodyAttrs}/>`);
+    p.push(`<path d="${torso}" ${bodyAttrs}/>`);
+    if (acc.mochila) p.push(strap(g));
 
-    // a chama que nasceu junto com você, sempre acesa na cabeça
-    const flameX = g.cx + (acc.capelo ? 24 : 0);
-    p.push(flame(flameX, g.top + 12, g.flame));
+    // a chama no peito
+    p.push(`<circle class="m-core" cx="${g.cx}" cy="${coreY}" r="${g.sw * 0.82}" fill="url(#${id}-e)" opacity="${core}"/>`);
+    p.push(`<g opacity="${Math.max(core, 0.6)}">${flameGlyph(g.cx, glyphBase, g.glyph, id)}</g>`);
 
-    // atrás do corpo: braços e pés
-    if (stage >= 2) {
-      [-1, 1].forEach((s) => {
-        const ax = g.cx + s * (g.rx - 1);
-        const ay = g.cy + g.ry * 0.15;
-        p.push(`<ellipse cx="${ax}" cy="${ay}" rx="11" ry="17" ${body} transform="rotate(${s * 24} ${ax} ${ay})"/>`);
-      });
-    }
-    [-1, 1].forEach((s) => {
-      p.push(`<ellipse cx="${g.cx + s * g.rx * 0.45}" cy="233" rx="${stage === 1 ? 12 : 15}" ry="8" ${body}/>`);
-    });
-
-    // corpo
-    p.push(`<ellipse cx="${g.cx}" cy="${g.cy}" rx="${g.rx}" ry="${g.ry}" fill="url(#${id}-g)"
-      stroke="${dark}" stroke-width="3.5"/>`);
-    if (stage >= 3) {
-      p.push(`<ellipse cx="${g.cx}" cy="${g.cy + g.ry * 0.36}" rx="${g.rx * 0.55}" ry="${g.ry * 0.46}"
-        fill="${lighten(color, 0.6)}" opacity=".75"/>`);
-    }
-    if (acc.mochila) p.push(backpackStrap(g));
-
-    // rosto
-    [-1, 1].forEach((s) => {
-      p.push(`<circle cx="${g.cx + s * (g.eyeDx + g.eyeR * 0.85)}" cy="${g.eyeY + g.eyeR * 1.35}"
-        r="${stage <= 2 ? 6 : 7}" fill="#ff8fa3" opacity="${acc.coracao ? 0.85 : 0.5}"/>`);
-    });
-    p.push(eyes(g, o.mood));
-    if (stage >= 4 && o.mood !== 'sleepy') {
-      [-1, 1].forEach((s) => {
-        const x = g.cx + s * g.eyeDx;
-        const by = g.eyeY - g.eyeR - 6;
-        p.push(`<path d="M${x - 9} ${by} Q${x} ${by - 7} ${x + 9} ${by}" fill="none"
-          stroke="${lighten(color, 0.85)}" stroke-width="4.5" stroke-linecap="round"/>`);
-      });
-    }
-    p.push(mouth(g, o.mood));
-
-    // acessórios por cima
     if (acc.gravata) p.push(bowtie(g));
     if (acc.medalha) p.push(medal(g));
+
+    // cabeça (inclina conforme o humor)
+    p.push(`<g transform="rotate(${tilt} ${g.cx} ${g.hy + g.hr})">`);
+    p.push(`<circle cx="${g.cx}" cy="${g.hy}" r="${g.hr}" ${bodyAttrs}/>`);
+    p.push(`<ellipse cx="${g.cx - g.hr * 0.35}" cy="${g.hy - g.hr * 0.4}" rx="${g.hr * 0.38}" ry="${g.hr * 0.22}"
+      fill="#fff" opacity=".14" transform="rotate(-24 ${g.cx - g.hr * 0.35} ${g.hy - g.hr * 0.4})"/>`);
     if (acc.oculos) p.push(glasses(g));
     if (acc.capelo) p.push(gradCap(g));
+    p.push('</g>');
+
+    if (stage >= 4) {
+      p.push(`<ellipse cx="${g.cx}" cy="${g.hy - g.hr - 16}" rx="20" ry="5.5" fill="none" stroke="#ffd27a" stroke-width="2" opacity=".9"/>`);
+    }
     if (acc.globo) p.push(globe(g));
     if (acc.coracao) p.push(heart(g));
-
-    if (o.mood === 'sleepy') {
-      p.push(`<text class="m-z" x="${g.cx + g.rx * 0.7}" y="${g.top + 30}" font-size="24"
-        font-weight="800" fill="${INK}" opacity=".55">z</text>
-        <text class="m-z" style="animation-delay:.9s" x="${g.cx + g.rx * 0.95}" y="${g.top + 8}"
-        font-size="16" font-weight="800" fill="${INK}" opacity=".45">z</text>`);
-    }
     p.push('</g>');
 
     if (acc.estrelas || stage >= 4) p.push(sparkles(g));
